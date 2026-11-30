@@ -1,0 +1,11 @@
+# Dados brutos e intermediários (baixados ou gerados pelos scripts)
+SURVEY/
+saida/
+ipca.csv
+*.parquet
+*.xlsx
+
+# Python / Colab
+__pycache__/
+.ipynb_checkpoints/
+.venv/

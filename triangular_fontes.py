@@ -25,8 +25,8 @@ ARQ_SURVEY = Path("saida") / "survey" / "survey_br.parquet"
 PASTA_SAIDA = Path("saida") / "triangulacao"
 
 N_MINIMO = 30          # células com menos observações são marcadas como "n pequeno"
-COR_CAGED = "#2a78d6"  # azul
-COR_SURVEY = "#eb6834" # laranja
+COR_CAGED = "#000000"  # preto (legível em impressão P&B)
+COR_SURVEY = "#666666" # cinza
 
 FAIXAS_IDADE = [17, 24, 34, 44, 54, 64, 200]
 ROTULOS_IDADE = ["18–24", "25–34", "35–44", "45–54", "55–64", "65+"]
@@ -225,15 +225,14 @@ def graficos(decomp, por_idade):
     d = decomp[decomp["periodo"] == "2023–2025"]
     fig, ax = plt.subplots(figsize=(9, 4.2))
     y = np.arange(len(d))[::-1]
-    ax.barh(y, d["razao_survey_caged"], color=COR_SURVEY, height=0.55)
+    ax.barh(y, d["razao_survey_caged"], color=["#5a5a5a"] * 4 + ["#a8a8a8"] * 3, edgecolor="black", linewidth=0.6, height=0.55)
     ax.axvline(1, color="#52514e", lw=1, ls="--")
     ax.text(1.02, y[0] + 0.45, "fontes iguais", color="#52514e", fontsize=8)
     for yi, r in zip(y, d["razao_survey_caged"]):
-        ax.text(r + 0.04, yi, f"{r:.2f}×", va="center", color="#0b0b0b", fontsize=9)
+        ax.text(r + 0.04, yi, f"{r:.2f}×".replace(".", ","), va="center", color="#0b0b0b", fontsize=9)
     ax.set_yticks(y, d["passo"])
     ax.set_xlabel("Mediana do Survey ÷ mediana do CAGED")
-    ax.set_title("Quanto a diferença entre as fontes diminui a cada ajuste (2023–2025)",
-                 loc="left", fontsize=11, color="#0b0b0b")
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.1f}".replace(".", ","))
     ax.grid(axis="x", color="#e4e3df", lw=0.8)
     ax.set_axisbelow(True)
     fig.tight_layout()
@@ -249,7 +248,9 @@ def graficos(decomp, por_idade):
     x = np.arange(len(t))
     for col, cor, nome, marca in [("mediana_caged", COR_CAGED, "CAGED (admissão, CLT)", "o"),
                                   ("mediana_survey", COR_SURVEY, "Survey (empregados, BRL)", "s")]:
-        ax.plot(x, t[col], color=cor, lw=2, marker=marca, ms=8, label=nome)
+        ax.plot(x, t[col], color=cor, lw=2, marker=marca, ms=8, label=nome,
+                ls="-" if col == "mediana_caged" else "--",
+                markerfacecolor=cor if col == "mediana_caged" else "white")
         ax.text(x[-1] + 0.12, t[col].iloc[-1], nome.split(" ")[0], color="#0b0b0b",
                 va="center", fontsize=9)
     for xi, n, pequeno in zip(x, t["n_survey"], t["n_pequeno"]):
@@ -261,8 +262,6 @@ def graficos(decomp, por_idade):
     ax.set_ylabel("Mediana mensal (R$ de dez/2025)")
     ax.set_ylim(0, None)
     ax.yaxis.set_major_formatter(lambda v, _: f"{v/1000:g} mil".replace(".", ","))
-    ax.set_title("Remuneração mediana por faixa etária, 2023–2025", loc="left",
-                 fontsize=11, color="#0b0b0b")
     ax.grid(axis="y", color="#e4e3df", lw=0.8)
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="upper left")
